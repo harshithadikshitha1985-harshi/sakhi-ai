@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakhi AI - Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#080412;color:white;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.2}
+.o1{width:400px;height:400px;background:#f43f5e;top:-100px;left:-80px;animation:fl 8s ease-in-out infinite}
+.o2{width:350px;height:350px;background:#8b5cf6;bottom:50px;right:-80px;animation:fl2 10s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+@keyframes fl2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,15px)}}
+.box{position:relative;z-index:5;background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:28px 24px;width:100%;max-width:360px;margin:20px}
+.logo{text-align:center;margin-bottom:24px}
+.logo-icon{width:60px;height:60px;background:linear-gradient(135deg,#f43f5e,#f97316);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 12px;box-shadow:0 4px 20px rgba(244,63,94,0.4)}
+.logo h1{font-size:24px;font-weight:900;background:linear-gradient(135deg,#fb7185,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo p{font-size:11px;color:#9ca3af;margin-top:4px}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;margin-bottom:20px}
+.tab{flex:1;padding:9px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.2s;color:#6b7280;background:transparent}
+.tab.active{background:linear-gradient(135deg,#f43f5e,#f97316);color:white}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;color:#9ca3af;font-weight:600;margin-bottom:5px;display:block}
+.form-input{width:100%;padding:12px 14px;background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.1);border-radius:10px;color:white;font-size:14px;outline:none;font-family:'Outfit',sans-serif;transition:border 0.2s}
+.form-input:focus{border-color:rgba(244,63,94,0.5)}
+.form-input::placeholder{color:#4b5563}
+.submit-btn{width:100%;padding:13px;background:linear-gradient(135deg,#f43f5e,#f97316);color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;margin-top:6px;transition:all 0.2s}
+.submit-btn:active{transform:scale(0.98)}
+.decoy-section{margin-top:16px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.2);border-radius:12px;padding:14px}
+.decoy-title{font-size:12px;font-weight:700;color:#fda4af;margin-bottom:6px}
+.decoy-desc{font-size:11px;color:#9ca3af;margin-bottom:10px;line-height:1.5}
+.decoy-input{width:100%;padding:10px 14px;background:rgba(255,255,255,0.07);border:2px solid rgba(244,63,94,0.2);border-radius:8px;color:white;font-size:13px;outline:none;font-family:'Outfit',sans-serif}
+.save-btn{width:100%;padding:10px;background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.4);color:#fda4af;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;margin-top:8px}
+.fake-screen{display:none;position:fixed;inset:0;background:#f0f4f8;z-index:1000;flex-direction:column;align-items:center;justify-content:center;font-family:'Outfit',sans-serif}
+.fake-screen.show{display:flex}
+.notif{position:fixed;top:20px;right:16px;left:16px;background:#1e293b;color:white;padding:12px;border-radius:12px;font-size:12px;font-weight:600;z-index:9999;transform:translateY(-100px);transition:transform 0.3s;text-align:center}
+.notif.show{transform:translateY(0)}
+.notif.success{border-left:4px solid #22c55e}
+.notif.error{border-left:4px solid #ef4444}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div></div>
+<div class="notif" id="notif"></div>
+<div class="fake-screen" id="fakeScreen">
+  <div style="font-size:60px;margin-bottom:16px">🔒</div>
+  <div style="font-size:22px;font-weight:800;color:#1e3a5f">Phone Locked</div>
+  <div style="font-size:14px;color:#64748b;margin-top:8px">Incorrect password. Try again.</div>
+</div>
+<div class="box">
+  <div class="logo">
+    <div class="logo-icon">🤝</div>
+    <h1>Sakhi AI</h1>
+    <p>Always By Your Side</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="loginTab" onclick="showTab('login')">Login</button>
+    <button class="tab" id="registerTab" onclick="showTab('register')">Register</button>
+  </div>
+  <div id="loginForm">
+    <div class="form-group">
+      <label class="form-label">📧 Email</label>
+      <input type="email" class="form-input" id="loginEmail" placeholder="Enter your email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">🔒 Password</label>
+      <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password">
+    </div>
+    <button class="submit-btn" onclick="handleLogin()">Login to Sakhi AI 🤝</button>
+    <div class="decoy-section">
+      <div class="decoy-title">🔐 Decoy Password (Secret Feature)</div>
+      <div class="decoy-desc">Set a fake password! If attacker forces you to open app — enter decoy password. They see locked screen but family gets silent SOS alert!</div>
+      <input type="password" class="decoy-input" id="decoyInput" placeholder="Set your decoy password">
+      <button class="save-btn" onclick="saveDecoy()">💾 Save Decoy Password</button>
+    </div>
+  </div>
+  <div id="registerForm" style="display:none">
+    <div class="form-group">
+      <label class="form-label">👤 Full Name</label>
+      <input type="text" class="form-input" id="regName" placeholder="Your name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">📧 Email</label>
+      <input type="email" class="form-input" id="regEmail" placeholder="Your email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">📱 Phone</label>
+      <input type="tel" class="form-input" id="regPhone" placeholder="+91XXXXXXXXXX">
+    </div>
+    <div class="form-group">
+      <label class="form-label">🔒 Password</label>
+      <input type="password" class="form-input" id="regPassword" placeholder="Create password">
+    </div>
+    <button class="submit-btn" onclick="handleRegister()">Create Account 🤝</button>
+  </div>
+</div>
+<script>
+let decoyPassword = localStorage.getItem('decoyPassword') || '';
+
+function showTab(tab) {
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('loginTab').className = 'tab' + (tab === 'login' ? ' active' : '');
+  document.getElementById('registerTab').className = 'tab' + (tab === 'register' ? ' active' : '');
+}
+
+function handleLogin() {
+  let email = document.getElementById('loginEmail').value;
+  let pass = document.getElementById('loginPassword').value;
+  if (!email || !pass) { showNotif('❌ Fill all fields!', 'error'); return; }
+  if (decoyPassword && pass === decoyPassword) {
+    triggerDecoy(); return;
+  }
+  showNotif('✅ Login successful!', 'success');
+  setTimeout(function() { window.location.href = '/'; }, 1000);
+}
+
+function triggerDecoy() {
+  document.getElementById('fakeScreen').classList.add('show');
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    fetch('/sos', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({lat: pos.coords.latitude, lon: pos.coords.longitude})
+    });
+  });
+  fetch('/sos', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:'Decoy Alert',lon:'Decoy Alert'})});
+}
+
+function saveDecoy() {
+  let decoy = document.getElementById('decoyInput').value;
+  if (!decoy) { showNotif('❌ Enter decoy password!', 'error'); return; }
+  localStorage.setItem('decoyPassword', decoy);
+  decoyPassword = decoy;
+  showNotif('✅ Decoy password saved!', 'success');
+  document.getElementById('decoyInput').value = '';
+}
+
+function handleRegister() {
+  showNotif('✅ Account created! Please login.', 'success');
+  showTab('login');
+}
+
+function showNotif(msg, type) {
+  let n = document.getElementById('notif');
+  n.textContent = msg;
+  n.className = 'notif ' + type + ' show';
+  setTimeout(function() { n.classList.remove('show'); }, 3000);
+}
+</script>
+</body>
+</html>

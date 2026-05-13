@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakhi AI - Safety Tips</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#080412;color:white;min-height:100vh;padding-bottom:90px}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.2}
+.o1{width:350px;height:350px;background:#f59e0b;top:-100px;left:-80px}
+.o2{width:300px;height:300px;background:#f43f5e;bottom:100px;right:-80px}
+.navbar{position:relative;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.07)}
+.back-btn{background:rgba(255,255,255,0.08);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
+.nav-logo{width:38px;height:38px;background:linear-gradient(135deg,#f59e0b,#f43f5e);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nav-info h2{font-size:15px;font-weight:700}
+.nav-info p{font-size:10px;color:#9ca3af}
+.main{position:relative;z-index:5;padding:14px 16px;max-width:480px;margin:0 auto}
+.categories{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}
+.cat-btn{padding:7px 16px;border-radius:20px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#9ca3af;font-size:11px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;transition:all 0.2s}
+.cat-btn.active{background:linear-gradient(135deg,#f59e0b,#f43f5e);color:white;border-color:transparent}
+.tip-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;margin-bottom:12px;transition:all 0.2s}
+.tip-card:active{transform:scale(0.98)}
+.tip-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.tip-icon{font-size:28px;flex-shrink:0}
+.tip-title{font-size:13px;font-weight:700;color:white}
+.tip-cat{font-size:10px;color:#9ca3af;margin-top:2px}
+.tip-body{font-size:12px;color:#d1d5db;line-height:1.7;padding-left:40px}
+.tip-importance{display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700;margin-top:8px;margin-left:40px}
+.imp-high{background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.3)}
+.imp-med{background:rgba(249,115,22,0.2);color:#fdba74;border:1px solid rgba(249,115,22,0.3)}
+.imp-low{background:rgba(34,197,94,0.2);color:#86efac;border:1px solid rgba(34,197,94,0.3)}
+.quiz-card{background:linear-gradient(135deg,rgba(139,92,246,0.1),rgba(244,63,94,0.1));border:1px solid rgba(139,92,246,0.2);border-radius:14px;padding:16px;margin-bottom:14px}
+.quiz-title{font-size:14px;font-weight:700;color:#c084fc;margin-bottom:12px}
+.quiz-q{font-size:13px;color:white;margin-bottom:10px;font-weight:600}
+.quiz-options{display:flex;flex-direction:column;gap:6px}
+.quiz-opt{padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;font-size:12px;color:#d1d5db;cursor:pointer;font-family:'Outfit',sans-serif;text-align:left;transition:all 0.2s}
+.quiz-opt:hover{background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.3)}
+.quiz-opt.correct{background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.4);color:#86efac}
+.quiz-opt.wrong{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:#fca5a5}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,4,18,0.96);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-around;padding:8px 0 12px;z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#4b5563;font-size:9px;font-weight:600;background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;padding:4px 8px;border-radius:10px}
+.nav-item.active{color:#fb7185;background:rgba(244,63,94,0.1)}
+.nav-item span:first-child{font-size:20px}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div></div>
+<nav class="navbar">
+  <button class="back-btn" onclick="window.location.href='/'">←</button>
+  <div class="nav-logo">💡</div>
+  <div class="nav-info"><h2>AI Safety Tips</h2><p>Learn to stay safe</p></div>
+</nav>
+<div class="main">
+  <div class="categories">
+    <button class="cat-btn active" onclick="filterTips('all')">All Tips</button>
+    <button class="cat-btn" onclick="filterTips('travel')">🚶 Travel</button>
+    <button class="cat-btn" onclick="filterTips('digital')">📱 Digital</button>
+    <button class="cat-btn" onclick="filterTips('night')">🌙 Night Safety</button>
+    <button class="cat-btn" onclick="filterTips('emergency')">🆘 Emergency</button>
+  </div>
+  <div id="tipsList"></div>
+  <div class="quiz-card">
+    <div class="quiz-title">🎯 Safety Quiz</div>
+    <div class="quiz-q" id="quizQ">Loading question...</div>
+    <div class="quiz-options" id="quizOpts"></div>
+  </div>
+</div>
+<nav class="bottom-nav">
+  <a href="/" class="nav-item"><span>🏠</span><span>Home</span></a>
+  <a href="/contacts" class="nav-item"><span>👥</span><span>Contacts</span></a>
+  <a href="/ai-chat" class="nav-item"><span>🤖</span><span>AI Chat</span></a>
+  <a href="/journey" class="nav-item"><span>🗺️</span><span>Journey</span></a>
+  <a href="/tips" class="nav-item active"><span>💡</span><span>Tips</span></a>
+</nav>
+<script>
+let allTips = [
+  {icon:'🌙',title:'Travel Safely at Night',cat:'night',body:'Always inform family before going out at night. Use well-lit routes. Keep Sakhi AI active with journey timer set. Avoid shortcuts through isolated areas.',importance:'high'},
+  {icon:'📱',title:'Charge Before Going Out',cat:'digital',body:'Keep phone charged above 50% before travelling alone. Sakhi AI sends battery alert at 15% so family knows your last location.',importance:'high'},
+  {icon:'👥',title:'Share Location Always',cat:'travel',body:'Use Sakhi AI to share live GPS location with family before every solo trip. This takes only 2 seconds but can save your life.',importance:'high'},
+  {icon:'🆘',title:'Know SOS Methods',cat:'emergency',body:'You can trigger SOS by: pressing SOS button, shaking phone 3 times, saying "Bachao" or "Help", or setting journey timer that auto-alerts.',importance:'high'},
+  {icon:'📞',title:'Speed Dial Setup',cat:'emergency',body:'Add Mom, Dad or trusted contact as speed dial #1 on your phone. In emergency every second counts. Practice calling them quickly.',importance:'med'},
+  {icon:'🚗',title:'Verify Cab Before Entering',cat:'travel',body:'Always match cab number plate with app details. Share cab details with family using Sakhi AI share location feature before entering.',importance:'high'},
+  {icon:'🎧',title:'Avoid Headphones Alone',cat:'travel',body:'Remove headphones when walking alone especially at night. You need to hear surroundings. Stay aware and alert always.',importance:'med'},
+  {icon:'💪',title:'Walk Confidently',cat:'travel',body:'Walk with confidence and purpose. Make eye contact when needed. Attackers target people who look lost or distracted.',importance:'low'},
+  {icon:'🔐',title:'Use Decoy Password',cat:'digital',body:'Set a Decoy Password in Sakhi AI login. If someone forces you to open the app enter decoy — they see a fake screen but family gets silent SOS!',importance:'high'},
+  {icon:'🌐',title:'Share Location Not Address',cat:'digital',body:'Share Google Maps location link instead of home address with strangers or cab drivers. Sakhi AI makes this easy with one click.',importance:'med'},
+  {icon:'🏃',title:'Trust Your Instincts',cat:'emergency',body:'If something feels wrong leave immediately. Do not worry about being rude. Your safety is more important than social courtesy.',importance:'high'},
+  {icon:'🔦',title:'Keep Flash Ready',cat:'night',body:'Keep phone flashlight easily accessible at night. Good visibility helps you see and be seen. Avoid completely dark areas.',importance:'low'}
+];
+
+let currentTips = allTips;
+
+function filterTips(cat) {
+  document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('active'); });
+  event.target.classList.add('active');
+  currentTips = cat === 'all' ? allTips : allTips.filter(function(t) { return t.cat === cat; });
+  renderTips();
+}
+
+function renderTips() {
+  let list = document.getElementById('tipsList');
+  list.innerHTML = '';
+  currentTips.forEach(function(tip) {
+    let card = document.createElement('div');
+    card.className = 'tip-card';
+    card.innerHTML =
+      '<div class="tip-header"><div class="tip-icon">' + tip.icon + '</div><div><div class="tip-title">' + tip.title + '</div><div class="tip-cat">' + tip.cat.toUpperCase() + '</div></div></div>' +
+      '<div class="tip-body">' + tip.body + '</div>' +
+      '<div class="tip-importance imp-' + tip.importance + '">' + (tip.importance==='high'?'🔴 High Priority':tip.importance==='med'?'🟡 Medium':'🟢 Good to Know') + '</div>';
+    list.appendChild(card);
+  });
+}
+
+let quizzes = [
+  {q:'What should you do if you feel you are being followed?',opts:['Run into isolated area','Move to crowded well-lit area immediately','Stay calm and ignore','Call police only'],ans:1},
+  {q:'How do you trigger SOS in Sakhi AI without touching screen?',opts:['Type SOS','Shake phone 3 times fast','Double tap','Open settings'],ans:1},
+  {q:'What does Decoy Password do in Sakhi AI?',opts:['Locks app permanently','Shows fake screen but sends silent SOS','Deletes all data','Calls police'],ans:1},
+  {q:'When does Sakhi AI auto-send SOS during journey?',opts:['Every hour','When battery is low','When journey time limit exceeds by 2 min','Never automatically'],ans:2}
+];
+let curQuiz = 0;
+
+function loadQuiz() {
+  let q = quizzes[curQuiz % quizzes.length];
+  document.getElementById('quizQ').textContent = q.q;
+  let opts = document.getElementById('quizOpts');
+  opts.innerHTML = '';
+  q.opts.forEach(function(opt, i) {
+    let btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = function() {
+      document.querySelectorAll('.quiz-opt').forEach(function(b, bi) {
+        b.disabled = true;
+        if (bi === q.ans) b.classList.add('correct');
+        else if (bi === i && i !== q.ans) b.classList.add('wrong');
+      });
+      setTimeout(function() { curQuiz++; loadQuiz(); }, 1500);
+    };
+    opts.appendChild(btn);
+  });
+}
+
+renderTips();
+loadQuiz();
+</script>
+</body>
+</html>

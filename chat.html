@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakhi AI - Safety Chatbot</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#080412;color:white;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.15}
+.o1{width:300px;height:300px;background:#f43f5e;top:-100px;left:-80px}
+.o2{width:280px;height:280px;background:#8b5cf6;bottom:100px;right:-80px}
+.header{position:relative;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.07)}
+.back-btn{background:rgba(255,255,255,0.08);border:none;color:white;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px}
+.ai-avatar{width:38px;height:38px;background:linear-gradient(135deg,#f43f5e,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.header-info h2{font-size:15px;font-weight:700}
+.header-info p{font-size:10px;color:#22c55e}
+.sos-quick{margin-left:auto;background:linear-gradient(135deg,#f43f5e,#f97316);border:none;color:white;padding:7px 14px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif}
+.chat-area{flex:1;overflow-y:auto;padding:14px 16px;position:relative;z-index:5}
+.chat-area::-webkit-scrollbar{width:3px}
+.chat-area::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+.msg{display:flex;gap:8px;margin-bottom:14px;animation:msgIn 0.3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.msg-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ai-av{background:linear-gradient(135deg,#f43f5e,#8b5cf6)}
+.user-av{background:linear-gradient(135deg,#14b8a6,#3b82f6)}
+.bubble{max-width:78%;padding:11px 14px;border-radius:16px;font-size:13px;line-height:1.6}
+.ai-bubble{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:4px 16px 16px 16px;color:#e2e8f0}
+.user-bubble{background:linear-gradient(135deg,#f43f5e,#f97316);border-radius:16px 4px 16px 16px;color:white}
+.quick-replies{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;position:relative;z-index:5}
+.qr{background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:#fda4af;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap}
+.input-area{position:relative;z-index:10;display:flex;gap:8px;padding:10px 14px;background:rgba(255,255,255,0.03);border-top:1px solid rgba(255,255,255,0.07)}
+.msg-input{flex:1;background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.1);border-radius:24px;padding:10px 16px;color:white;font-size:13px;outline:none;font-family:'Outfit',sans-serif}
+.msg-input:focus{border-color:rgba(244,63,94,0.5)}
+.msg-input::placeholder{color:#4b5563}
+.send-btn{width:42px;height:42px;background:linear-gradient(135deg,#f43f5e,#f97316);border:none;border-radius:50%;color:white;font-size:16px;cursor:pointer}
+.typing{display:flex;gap:4px;align-items:center;padding:10px 14px}
+.typing span{width:6px;height:6px;border-radius:50%;background:#6b7280;animation:typing 1.4s infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes typing{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.sos-confirm{display:flex;gap:8px;padding:0 0 12px 38px}
+.sos-yes{background:linear-gradient(135deg,#f43f5e,#f97316);border:none;color:white;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif}
+.sos-no{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:white;padding:8px 16px;border-radius:20px;font-size:12px;cursor:pointer;font-family:'Outfit',sans-serif}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div></div>
+<div class="header">
+  <button class="back-btn" onclick="window.location.href='/'">←</button>
+  <div class="ai-avatar">🤖</div>
+  <div class="header-info"><h2>Sakhi AI Assistant</h2><p>● Always here for you</p></div>
+  <button class="sos-quick" onclick="window.location.href='/'">🆘 SOS</button>
+</div>
+<div class="chat-area" id="chatArea">
+  <div class="msg ai">
+    <div class="msg-av ai-av">🤖</div>
+    <div class="bubble ai-bubble">
+      Hello! I am Sakhi AI 🤝<br><br>
+      I am your personal safety assistant. Tell me how you are feeling or describe your situation — I will help you stay safe! 💜<br><br>
+      Press <b>🆘 SOS</b> anytime for immediate help!
+    </div>
+  </div>
+</div>
+<div class="quick-replies">
+  <button class="qr" onclick="sendQuick('I am feeling unsafe')">😟 Unsafe</button>
+  <button class="qr" onclick="sendQuick('Someone is following me')">👣 Followed</button>
+  <button class="qr" onclick="sendQuick('I am alone at night')">🌙 Alone night</button>
+  <button class="qr" onclick="sendQuick('Give me safety tips')">💡 Tips</button>
+  <button class="qr" onclick="sendQuick('How to escape danger')">🏃 Escape</button>
+</div>
+<div class="input-area">
+  <input type="text" class="msg-input" id="msgInput" placeholder="Tell me how you feel..." onkeypress="handleKey(event)">
+  <button class="send-btn" onclick="sendMessage()">➤</button>
+</div>
+<script>
+let dangerWords = ['help','danger','scared','attack','unsafe','following','hurt','afraid','emergency','bachao','save me','alone'];
+
+function handleKey(e) { if (e.key === 'Enter') sendMessage(); }
+function sendQuick(msg) { document.getElementById('msgInput').value = msg; sendMessage(); }
+
+async function sendMessage() {
+  let input = document.getElementById('msgInput');
+  let msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  addMessage(msg, 'user');
+  let typingId = showTyping();
+  let isDanger = dangerWords.some(function(w) { return msg.toLowerCase().includes(w); });
+  try {
+    let r = await fetch('/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: msg})
+    });
+    let data = await r.json();
+    removeTyping(typingId);
+    addMessage(data.reply, 'ai');
+    if (isDanger) {
+      setTimeout(function() {
+        addMessage('⚠️ I detected you might be in danger! Do you want me to send SOS to your family right now?', 'ai');
+        addSOSConfirm();
+      }, 800);
+    }
+  } catch(e) {
+    removeTyping(typingId);
+    addMessage('Stay calm! You are not alone. Press 🆘 SOS for immediate help!', 'ai');
+  }
+}
+
+function addMessage(text, type) {
+  let area = document.getElementById('chatArea');
+  let div = document.createElement('div');
+  div.className = 'msg ' + type;
+  div.innerHTML =
+    '<div class="msg-av ' + (type==='ai'?'ai-av':'user-av') + '">' + (type==='ai'?'🤖':'👩') + '</div>' +
+    '<div class="bubble ' + (type==='ai'?'ai-bubble':'user-bubble') + '">' + text + '</div>';
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function addSOSConfirm() {
+  let area = document.getElementById('chatArea');
+  let div = document.createElement('div');
+  div.className = 'sos-confirm';
+  div.innerHTML =
+    '<button class="sos-yes" onclick="triggerSOS()">🆘 Send SOS Now!</button>' +
+    '<button class="sos-no" onclick="this.parentElement.remove()">I am Safe ✅</button>';
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function triggerSOS() { window.location.href = '/'; }
+
+let typingCount = 0;
+function showTyping() {
+  let id = 'typing-' + (++typingCount);
+  let area = document.getElementById('chatArea');
+  let div = document.createElement('div');
+  div.id = id; div.className = 'msg ai';
+  div.innerHTML = '<div class="msg-av ai-av">🤖</div><div class="bubble ai-bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) {
+  let el = document.getElementById(id);
+  if (el) el.remove();
+}
+</script>
+</body>
+</html>

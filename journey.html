@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakhi AI - Journey Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#080412;color:white;min-height:100vh;padding-bottom:90px}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.2}
+.o1{width:350px;height:350px;background:#f43f5e;top:-100px;left:-80px}
+.o2{width:300px;height:300px;background:#14b8a6;bottom:100px;right:-80px}
+.navbar{position:relative;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.07)}
+.back-btn{background:rgba(255,255,255,0.08);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
+.nav-logo{width:38px;height:38px;background:linear-gradient(135deg,#f43f5e,#14b8a6);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nav-info h2{font-size:15px;font-weight:700}
+.nav-info p{font-size:10px;color:#9ca3af}
+.status-badge{margin-left:auto;padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-inactive{background:rgba(107,114,128,0.2);color:#9ca3af;border:1px solid rgba(107,114,128,0.3)}
+.badge-active{background:rgba(34,197,94,0.2);color:#86efac;border:1px solid rgba(34,197,94,0.3);animation:blink 2s infinite}
+.badge-warning{background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.3)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.5}}
+.main{position:relative;z-index:5;padding:14px 16px;max-width:480px;margin:0 auto}
+.timer-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;margin-bottom:14px;text-align:center}
+.timer-label{font-size:11px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.timer-display{font-size:52px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:3px;margin-bottom:4px;transition:color 0.5s}
+.timer-dest{font-size:13px;color:#9ca3af;margin-bottom:16px}
+.timer-progress{height:8px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.timer-fill{height:100%;border-radius:4px;transition:width 1s,background 0.5s;width:0%}
+.fill-green{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.fill-yellow{background:linear-gradient(90deg,#eab308,#ca8a04)}
+.fill-red{background:linear-gradient(90deg,#ef4444,#dc2626)}
+.timer-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tbtn{padding:13px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.2s}
+.tbtn:active{transform:scale(0.97)}
+.tbtn-start{background:linear-gradient(135deg,#22c55e,#16a34a);color:white}
+.tbtn-end{background:linear-gradient(135deg,#ef4444,#dc2626);color:white}
+.tbtn-pause{background:rgba(249,115,22,0.2);border:1px solid rgba(249,115,22,0.4);color:#fb923c}
+.tbtn-sos{background:linear-gradient(135deg,#f43f5e,#be123c);color:white}
+.form-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-bottom:14px}
+.form-title{font-size:13px;font-weight:700;margin-bottom:12px}
+.inp-group{margin-bottom:10px}
+.inp-label{font-size:10px;color:#9ca3af;font-weight:600;margin-bottom:4px;display:block}
+.inp{width:100%;padding:11px 14px;background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.1);border-radius:10px;color:white;font-size:13px;outline:none;font-family:'Outfit',sans-serif}
+.inp:focus{border-color:rgba(20,184,166,0.5)}
+.inp::placeholder{color:#4b5563}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.info-box{background:rgba(20,184,166,0.08);border:1px solid rgba(20,184,166,0.2);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:11px;color:#5eead4;line-height:1.6}
+.history-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-bottom:14px}
+.history-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.history-item:last-child{border-bottom:none}
+.h-icon{font-size:20px}
+.h-text{flex:1}
+.h-title{font-size:12px;font-weight:600}
+.h-time{font-size:10px;color:#6b7280;margin-top:2px}
+.h-badge{padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700}
+.hb-safe{background:rgba(34,197,94,0.15);color:#86efac}
+.hb-alert{background:rgba(239,68,68,0.15);color:#fca5a5}
+.loc-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:11px;color:#d1d5db;line-height:1.8}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,4,18,0.96);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-around;padding:8px 0 12px;z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#4b5563;font-size:9px;font-weight:600;background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;padding:4px 8px;border-radius:10px}
+.nav-item.active{color:#fb7185;background:rgba(244,63,94,0.1)}
+.nav-item span:first-child{font-size:20px}
+.notif{position:fixed;top:16px;right:16px;left:16px;background:#1e293b;color:white;padding:12px;border-radius:12px;font-size:12px;font-weight:600;z-index:9999;transform:translateY(-100px);transition:transform 0.3s;text-align:center}
+.notif.show{transform:translateY(0)}
+.notif.success{border-left:4px solid #22c55e}
+.notif.error{border-left:4px solid #ef4444}
+.notif.warning{border-left:4px solid #f97316}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div></div>
+<div class="notif" id="notif"></div>
+<nav class="navbar">
+  <button class="back-btn" onclick="window.location.href='/'">←</button>
+  <div class="nav-logo">🗺️</div>
+  <div class="nav-info"><h2>AI Journey Tracker</h2><p>Smart safety timer</p></div>
+  <div class="status-badge badge-inactive" id="statusBadge">Inactive</div>
+</nav>
+<div class="main">
+  <div class="info-box">
+    🤖 <strong>AI Journey Timer:</strong> Set your destination and time. If you don't reach in time, Sakhi AI automatically sends SOS with your GPS location to all contacts!
+  </div>
+  <div class="timer-card">
+    <div class="timer-label">Journey Time</div>
+    <div class="timer-display" id="timerDisplay" style="color:#fb923c">00:00:00</div>
+    <div class="timer-dest" id="timerDest">Set your destination below</div>
+    <div class="timer-progress"><div class="timer-fill fill-green" id="timerFill"></div></div>
+    <div class="timer-btns">
+      <button class="tbtn tbtn-start" onclick="startJourney()">🗺️ Start Journey</button>
+      <button class="tbtn tbtn-end" onclick="endJourney()">✅ Reached Safely</button>
+    </div>
+  </div>
+  <div class="form-card">
+    <div class="form-title">📝 Journey Details</div>
+    <div class="inp-group">
+      <label class="inp-label">📍 Destination</label>
+      <input type="text" class="inp" id="destination" placeholder="e.g. MG Road, Bengaluru">
+    </div>
+    <div class="row2">
+      <div class="inp-group">
+        <label class="inp-label">⏱️ Time Limit (minutes)</label>
+        <input type="number" class="inp" id="timeLimit" placeholder="e.g. 30" min="1" max="300">
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">🚗 Travel Mode</label>
+        <select class="inp" id="travelMode">
+          <option value="Walking">🚶 Walking</option>
+          <option value="Auto">🛺 Auto</option>
+          <option value="Bus">🚌 Bus</option>
+          <option value="Cab">🚗 Cab</option>
+          <option value="Bike">🏍️ Bike</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="loc-box" id="locBox">📍 Location: Not captured yet. Start journey to track GPS.</div>
+  <div class="history-card">
+    <div class="form-title">📋 Journey History</div>
+    <div class="history-item"><span class="h-icon">✅</span><div class="h-text"><div class="h-title">College to Home</div><div class="h-time">Today 6:30 PM — 25 min</div></div><span class="h-badge hb-safe">Safe</span></div>
+    <div class="history-item"><span class="h-icon">✅</span><div class="h-text"><div class="h-title">Home to Market</div><div class="h-time">Yesterday 4:00 PM — 15 min</div></div><span class="h-badge hb-safe">Safe</span></div>
+    <div id="journeyHistory"></div>
+  </div>
+</div>
+<nav class="bottom-nav">
+  <a href="/" class="nav-item"><span>🏠</span><span>Home</span></a>
+  <a href="/contacts" class="nav-item"><span>👥</span><span>Contacts</span></a>
+  <a href="/ai-chat" class="nav-item"><span>🤖</span><span>AI Chat</span></a>
+  <a href="/journey" class="nav-item active"><span>🗺️</span><span>Journey</span></a>
+  <a href="/login" class="nav-item"><span>👤</span><span>Profile</span></a>
+</nav>
+<script>
+let timerInterval = null;
+let timerSeconds = 0;
+let journeyActive = false;
+let journeyDest = '';
+let journeyLimit = 0;
+let locationInterval = null;
+let currentLat = null, currentLon = null;
+
+function pad(n) { return n.toString().padStart(2, '0'); }
+
+function startJourney() {
+  let dest = document.getElementById('destination').value.trim();
+  let mins = parseInt(document.getElementById('timeLimit').value);
+  let mode = document.getElementById('travelMode').value;
+  if (!dest) { showNotif('❌ Enter destination!', 'error'); return; }
+  if (!mins || mins < 1) { showNotif('❌ Enter time limit!', 'error'); return; }
+  journeyDest = dest;
+  journeyLimit = mins * 60;
+  journeyActive = true;
+  timerSeconds = 0;
+  document.getElementById('timerDest').textContent = '🗺️ Going to: ' + dest + ' | Mode: ' + mode;
+  document.getElementById('statusBadge').textContent = '🟢 Active';
+  document.getElementById('statusBadge').className = 'status-badge badge-active';
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(tick, 1000);
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    currentLat = pos.coords.latitude;
+    currentLon = pos.coords.longitude;
+    updateLocBox();
+    fetch('/journey-alert', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({destination:dest,lat:currentLat,lon:currentLon,status:'started'})});
+  });
+  locationInterval = setInterval(function() {
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      currentLat = pos.coords.latitude;
+      currentLon = pos.coords.longitude;
+      updateLocBox();
+      fetch('/location', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:currentLat,lon:currentLon})});
+    });
+  }, 120000);
+  showNotif('🗺️ Journey started! Family notified!', 'success');
+}
+
+function tick() {
+  timerSeconds++;
+  let h = Math.floor(timerSeconds / 3600);
+  let m = Math.floor((timerSeconds % 3600) / 60);
+  let s = timerSeconds % 60;
+  document.getElementById('timerDisplay').textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+  let progress = journeyLimit > 0 ? (timerSeconds / journeyLimit) * 100 : 0;
+  let fill = document.getElementById('timerFill');
+  fill.style.width = Math.min(progress, 100) + '%';
+  if (progress >= 100) {
+    fill.className = 'timer-fill fill-red';
+    document.getElementById('timerDisplay').style.color = '#ef4444';
+    document.getElementById('statusBadge').textContent = '⚠️ Overdue!';
+    document.getElementById('statusBadge').className = 'status-badge badge-warning';
+    if (timerSeconds === journeyLimit) {
+      showNotif('⚠️ Time limit reached! SOS in 2 min!', 'warning');
+      fetch('/journey-alert', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({destination:journeyDest,lat:currentLat||'Unknown',lon:currentLon||'Unknown',status:'overdue'})});
+    }
+    if (timerSeconds >= journeyLimit + 120) {
+      clearInterval(timerInterval);
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        fetch('/sos', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude})});
+      });
+      showNotif('🆘 Auto SOS sent! Time exceeded!', 'error');
+    }
+  } else if (progress >= 80) {
+    fill.className = 'timer-fill fill-yellow';
+    document.getElementById('timerDisplay').style.color = '#eab308';
+  } else {
+    fill.className = 'timer-fill fill-green';
+    document.getElementById('timerDisplay').style.color = '#22c55e';
+  }
+}
+
+function endJourney() {
+  if (!journeyActive) { showNotif('❌ No active journey!', 'error'); return; }
+  clearInterval(timerInterval);
+  clearInterval(locationInterval);
+  journeyActive = false;
+  let mins = Math.floor(timerSeconds / 60);
+  document.getElementById('statusBadge').textContent = '✅ Completed';
+  document.getElementById('statusBadge').className = 'status-badge badge-inactive';
+  document.getElementById('timerDisplay').style.color = '#22c55e';
+  document.getElementById('timerDest').textContent = '✅ Reached ' + journeyDest + ' safely in ' + mins + ' minutes!';
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    fetch('/journey-alert', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({destination:journeyDest,lat:pos.coords.latitude,lon:pos.coords.longitude,status:'reached'})});
+  });
+  let hist = document.getElementById('journeyHistory');
+  let item = document.createElement('div');
+  item.className = 'history-item';
+  item.innerHTML = '<span class="h-icon">✅</span><div class="h-text"><div class="h-title">' + journeyDest + '</div><div class="h-time">Just now — ' + mins + ' min</div></div><span class="h-badge hb-safe">Safe</span>';
+  hist.insertBefore(item, hist.firstChild);
+  showNotif('✅ Reached safely! Family notified!', 'success');
+}
+
+function updateLocBox() {
+  if (!currentLat) return;
+  let link = 'https://maps.google.com/?q=' + currentLat + ',' + currentLon;
+  document.getElementById('locBox').innerHTML =
+    '📍 Current Location: ' + currentLat.toFixed(6) + ', ' + currentLon.toFixed(6) +
+    '<br>🗺️ <a href="' + link + '" target="_blank" style="color:#14b8a6">View on Google Maps</a>';
+}
+
+function showNotif(msg, type) {
+  let n = document.getElementById('notif');
+  n.textContent = msg;
+  n.className = 'notif ' + type + ' show';
+  setTimeout(function() { n.classList.remove('show'); }, 4000);
+}
+</script>
+</body>
+</html>

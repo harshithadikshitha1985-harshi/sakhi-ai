@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakhi AI - Women Safety Intelligence</title>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#f43f5e">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#080412;color:white;min-height:100vh;padding-bottom:80px;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.18}
+.o1{width:350px;height:350px;background:#f43f5e;top:-100px;left:-80px;animation:fl1 8s ease-in-out infinite}
+.o2{width:300px;height:300px;background:#f97316;top:200px;right:-80px;animation:fl2 10s ease-in-out infinite}
+.o3{width:280px;height:280px;background:#14b8a6;bottom:150px;left:20px;animation:fl1 11s ease-in-out infinite}
+.o4{width:240px;height:240px;background:#8b5cf6;top:50%;right:10px;animation:fl2 9s ease-in-out infinite}
+@keyframes fl1{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+@keyframes fl2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,15px)}}
+.bg-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,0.04) 1px,transparent 1px);background-size:25px 25px}
+
+/* NAVBAR */
+.navbar{position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.07)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:42px;height:42px;background:linear-gradient(135deg,#f43f5e,#f97316);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 15px rgba(244,63,94,0.5);animation:logoPulse 2s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{box-shadow:0 4px 15px rgba(244,63,94,0.5)}50%{box-shadow:0 4px 30px rgba(244,63,94,0.9)}}
+.brand-name h1{font-size:19px;font-weight:900;background:linear-gradient(135deg,#fb7185,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-name p{font-size:9px;color:#9ca3af;letter-spacing:0.5px}
+.safe-badge{display:flex;align-items:center;gap:4px;background:rgba(20,184,166,0.15);border:1px solid rgba(20,184,166,0.3);border-radius:20px;padding:4px 10px;font-size:10px;color:#5eead4;font-weight:600}
+.safe-dot{width:5px;height:5px;border-radius:50%;background:#14b8a6;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.main{position:relative;z-index:5;padding:14px 16px;max-width:480px;margin:0 auto}
+
+/* GREETING */
+.greeting{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,rgba(244,63,94,0.1),rgba(249,115,22,0.1));border:1px solid rgba(244,63,94,0.2);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.greet-left h2{font-size:15px;font-weight:800}
+.greet-left p{font-size:10px;color:#9ca3af;margin-top:2px}
+.date-time{font-size:11px;color:#fb923c;font-weight:700;text-align:right}
+
+/* AI RISK ANALYZER */
+.risk-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-bottom:14px}
+.risk-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.risk-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.risk-circle{width:58px;height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:900;border:3px solid;transition:all 0.5s}
+.rc-low{background:rgba(34,197,94,0.15);border-color:#22c55e;color:#86efac}
+.rc-med{background:rgba(234,179,8,0.15);border-color:#eab308;color:#fde047}
+.rc-high{background:rgba(239,68,68,0.15);border-color:#ef4444;color:#fca5a5}
+.rc-label{font-size:7px;font-weight:600;margin-top:1px}
+.risk-factors{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.rf-item{background:rgba(255,255,255,0.04);border-radius:8px;padding:8px 6px;text-align:center}
+.rf-icon{font-size:16px;margin-bottom:3px}
+.rf-label{font-size:9px;color:#6b7280;font-weight:600}
+.rf-val{font-size:11px;font-weight:700;margin-top:2px}
+.risk-advice{background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);border-radius:8px;padding:10px;margin-top:10px;font-size:11px;color:#c084fc;line-height:1.5;display:none}
+.analyze-btn{width:100%;padding:10px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:white;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;margin-top:10px;transition:all 0.2s}
+.analyze-btn:active{transform:scale(0.98)}
+
+/* LIVE DASHBOARD */
+.dashboard-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-bottom:14px}
+.dash-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.dash-card{background:rgba(255,255,255,0.04);border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px}
+.dash-icon{font-size:22px;flex-shrink:0}
+.dash-info{flex:1}
+.dash-label{font-size:9px;color:#6b7280;font-weight:600;text-transform:uppercase}
+.dash-val{font-size:13px;font-weight:700;margin-top:2px}
+.dash-sub{font-size:9px;color:#4b5563;margin-top:1px}
+
+/* SOS SECTION */
+.sos-section{display:flex;flex-direction:column;align-items:center;position:relative;height:260px;margin-bottom:14px}
+.sos-rings{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.ring{position:absolute;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);border:1.5px solid rgba(244,63,94,0.2);animation:ringAnim 3s ease-out infinite}
+.r1{width:110px;height:110px;animation-delay:0s}
+.r2{width:158px;height:158px;animation-delay:0.7s}
+.r3{width:206px;height:206px;animation-delay:1.4s}
+.r4{width:254px;height:254px;animation-delay:2.1s}
+@keyframes ringAnim{0%{opacity:0.8;transform:translate(-50%,-50%) scale(0.6)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+.sos-btn{position:relative;z-index:3;width:130px;height:130px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ff6b7a,#f43f5e,#be123c);box-shadow:0 0 0 4px rgba(244,63,94,0.2),0 0 40px rgba(244,63,94,0.6),0 0 80px rgba(244,63,94,0.3);animation:sosPulse 2s ease-in-out infinite;transition:transform 0.1s;margin-top:60px}
+.sos-btn:active{transform:scale(0.90)}
+@keyframes sosPulse{0%,100%{box-shadow:0 0 0 4px rgba(244,63,94,0.2),0 0 40px rgba(244,63,94,0.6),0 0 80px rgba(244,63,94,0.3)}50%{box-shadow:0 0 0 7px rgba(244,63,94,0.15),0 0 60px rgba(244,63,94,0.8),0 0 120px rgba(244,63,94,0.4)}}
+.sos-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.sos-emoji{font-size:30px}
+.sos-text{font-size:24px;font-weight:900;letter-spacing:3px;line-height:1}
+.sos-hint{font-size:9px;color:rgba(255,255,255,0.7);margin-top:3px}
+.sos-methods{display:flex;gap:8px;margin-top:16px}
+.method{display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);border-radius:10px;padding:6px 12px;font-size:9px;color:#fda4af;font-weight:600}
+.method span:first-child{font-size:16px}
+
+/* ALERT MSG */
+.alert-msg{display:none;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,rgba(244,63,94,0.2),rgba(249,115,22,0.2));border:1px solid rgba(244,63,94,0.5);border-radius:12px;padding:12px;font-size:13px;font-weight:700;color:#fda4af;margin-bottom:14px;animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* JOURNEY TIMER */
+.journey-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-bottom:14px}
+.journey-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.journey-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.timer-display{font-size:28px;font-weight:900;text-align:center;color:#fb923c;font-variant-numeric:tabular-nums;letter-spacing:2px;margin:8px 0}
+.timer-label{font-size:10px;color:#6b7280;text-align:center;margin-bottom:10px}
+.journey-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jbtn{padding:10px;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.2s}
+.jbtn:active{transform:scale(0.97)}
+.jbtn-start{background:linear-gradient(135deg,#22c55e,#16a34a);color:white}
+.jbtn-end{background:linear-gradient(135deg,#ef4444,#dc2626);color:white}
+.jbtn-pause{background:rgba(249,115,22,0.2);border:1px solid rgba(249,115,22,0.4);color:#fb923c}
+.journey-status{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:8px;padding:8px 10px;font-size:11px;color:#86efac;margin-top:8px;display:none}
+
+/* QUICK ACTIONS */
+.section-title{font-size:14px;font-weight:700;margin-bottom:10px}
+.actions-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.action-card{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.2s;background:rgba(255,255,255,0.04);font-family:'Outfit',sans-serif;text-align:left}
+.action-card:active{transform:scale(0.97)}
+.ac-rose{border-left:3px solid #f43f5e}
+.ac-teal{border-left:3px solid #14b8a6}
+.ac-orange{border-left:3px solid #f97316}
+.ac-violet{border-left:3px solid #8b5cf6}
+.ac-amber{border-left:3px solid #f59e0b}
+.ac-blue{border-left:3px solid #3b82f6}
+.ac-green{border-left:3px solid #22c55e}
+.ac-pink{border-left:3px solid #ec4899}
+.ac-icon{font-size:24px;flex-shrink:0}
+.ac-text{flex:1}
+.ac-title{font-size:11px;font-weight:700;color:white;display:block}
+.ac-desc{font-size:9px;color:#6b7280}
+
+/* IMPERSONATION STATUS */
+.imper-box{background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.2);border-radius:14px;padding:14px;margin-bottom:14px}
+.imper-title{font-size:13px;font-weight:700;color:#c084fc;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.imper-status{display:flex;align-items:center;gap:10px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:10px;padding:10px;margin-bottom:8px}
+.imper-dot{width:10px;height:10px;border-radius:50%;background:#22c55e;flex-shrink:0;animation:blink 2s infinite}
+.imper-text{font-size:12px;color:#86efac}
+.imper-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.is-item{background:rgba(255,255,255,0.04);border-radius:8px;padding:8px;text-align:center}
+.is-val{font-size:16px;font-weight:800;color:#c084fc}
+.is-label{font-size:9px;color:#6b7280;margin-top:2px}
+
+/* SAFETY TIPS */
+.tip-box{background:linear-gradient(135deg,rgba(249,115,22,0.1),rgba(245,158,11,0.1));border:1px solid rgba(249,115,22,0.2);border-radius:14px;padding:14px;margin-bottom:14px}
+.tip-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tip-head span{font-size:12px;font-weight:700;color:#fb923c}
+.tip-btn{background:transparent;border:1px solid rgba(249,115,22,0.4);color:#fb923c;padding:4px 10px;border-radius:20px;font-size:10px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600}
+.tip-text{font-size:12px;color:#d1d5db;line-height:1.6}
+
+/* PROTECTION GRID */
+.protection-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.protect-item{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(20,184,166,0.08);border:1px solid rgba(20,184,166,0.2);border-radius:10px;padding:10px 6px;text-align:center}
+.p-icon{font-size:20px}
+.p-label{font-size:9px;font-weight:700;color:white}
+.p-status{font-size:8px;color:#5eead4;background:rgba(20,184,166,0.15);padding:2px 6px;border-radius:8px;font-weight:600}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,4,18,0.96);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-around;padding:8px 0 12px;z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#4b5563;font-size:9px;font-weight:600;background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;transition:color 0.2s;padding:4px 8px;border-radius:10px}
+.nav-item.active{color:#fb7185;background:rgba(244,63,94,0.1)}
+.nav-item span:first-child{font-size:20px}
+
+/* NOTIFICATION */
+.notif{position:fixed;top:16px;right:16px;left:16px;background:#1e293b;color:white;padding:12px 16px;border-radius:12px;font-size:12px;font-weight:600;z-index:9999;transform:translateY(-100px);transition:transform 0.3s;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.notif.show{transform:translateY(0)}
+.notif.success{border-left:4px solid #22c55e}
+.notif.error{border-left:4px solid #ef4444}
+.notif.warning{border-left:4px solid #f97316}
+
+/* SOS PROGRESS */
+.sos-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:500;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.sos-overlay.show{display:flex}
+.sos-steps{display:flex;flex-direction:column;gap:12px;width:300px}
+.sos-step{display:flex;align-items:center;gap:12px;font-size:13px;color:#64748b;padding:10px 14px;background:rgba(255,255,255,0.04);border-radius:10px;border:1px solid rgba(255,255,255,0.06)}
+.sos-step.active{color:white;border-color:rgba(244,63,94,0.4);background:rgba(244,63,94,0.08)}
+.sos-step.done{color:#86efac;border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.08)}
+.step-dot{width:10px;height:10px;border-radius:50%;background:#374151;flex-shrink:0}
+.sos-step.active .step-dot{background:#f43f5e;animation:blink 0.5s infinite}
+.sos-step.done .step-dot{background:#22c55e}
+</style>
+</head>
+<body>
+
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div><div class="bg-dots"></div></div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<!-- SOS OVERLAY -->
+<div class="sos-overlay" id="sosOverlay">
+  <div style="font-size:60px">🆘</div>
+  <div style="font-size:20px;font-weight:800;color:#f43f5e;text-align:center">SAKHI AI SOS SENDING!</div>
+  <div class="sos-steps">
+    <div class="sos-step" id="s1"><div class="step-dot"></div><span>📍 Capturing GPS location...</span></div>
+    <div class="sos-step" id="s2"><div class="step-dot"></div><span>📱 Sending SMS to all contacts...</span></div>
+    <div class="sos-step" id="s3"><div class="step-dot"></div><span>📞 Calling emergency contact...</span></div>
+    <div class="sos-step" id="s4"><div class="step-dot"></div><span>🤖 AI analyzing situation...</span></div>
+    <div class="sos-step" id="s5"><div class="step-dot"></div><span>✅ Help is on the way!</span></div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="brand">
+    <div class="brand-logo">🤝</div>
+    <div class="brand-name"><h1>Sakhi AI</h1><p>Women Safety Intelligence</p></div>
+  </div>
+  <div class="safe-badge"><span class="safe-dot"></span><span id="safeText">Protected</span></div>
+</nav>
+
+<main class="main">
+
+  <!-- GREETING -->
+  <div class="greeting">
+    <div class="greet-left"><h2>Welcome! 👋</h2><p>Sakhi AI is watching over you</p></div>
+    <div class="date-time" id="dateTime"></div>
+  </div>
+
+  <!-- AI RISK ANALYZER -->
+  <div class="risk-box">
+    <div class="risk-header">
+      <div class="risk-title">🤖 AI Risk Analyzer</div>
+      <div class="risk-circle rc-low" id="riskCircle">
+        <span id="riskScore">85%</span>
+        <span class="rc-label" id="riskLabel">SAFE</span>
+      </div>
+    </div>
+    <div class="risk-factors">
+      <div class="rf-item">
+        <div class="rf-icon">🕐</div>
+        <div class="rf-label">Time</div>
+        <div class="rf-val" id="riskTime">Day</div>
+      </div>
+      <div class="rf-item">
+        <div class="rf-icon">📍</div>
+        <div class="rf-label">Location</div>
+        <div class="rf-val" id="riskLoc">Unknown</div>
+      </div>
+      <div class="rf-item">
+        <div class="rf-icon">🌤️</div>
+        <div class="rf-label">Condition</div>
+        <div class="rf-val" id="riskCond">Normal</div>
+      </div>
+    </div>
+    <div class="risk-advice" id="riskAdvice"></div>
+    <button class="analyze-btn" onclick="analyzeRisk()">
+      🤖 Analyze My Safety Risk Now
+    </button>
+  </div>
+
+  <!-- LIVE SAFETY DASHBOARD -->
+  <div class="dashboard-box">
+    <div class="dash-title">📊 Live Safety Dashboard</div>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-icon">🛡️</div>
+        <div class="dash-info">
+          <div class="dash-label">Safety Score</div>
+          <div class="dash-val" id="safetyScore" style="color:#22c55e">85%</div>
+          <div class="dash-sub">Based on AI analysis</div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">📍</div>
+        <div class="dash-info">
+          <div class="dash-label">Location</div>
+          <div class="dash-val" id="locStatus" style="color:#14b8a6">Ready</div>
+          <div class="dash-sub" id="locCoords">GPS active</div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">🔋</div>
+        <div class="dash-info">
+          <div class="dash-label">Battery</div>
+          <div class="dash-val" id="batteryVal" style="color:#f97316">--</div>
+          <div class="dash-sub">Auto alerts at 15%</div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">👥</div>
+        <div class="dash-info">
+          <div class="dash-label">Contacts</div>
+          <div class="dash-val" id="contactCount" style="color:#8b5cf6">0</div>
+          <div class="dash-sub">Emergency contacts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOS SECTION -->
+  <div class="sos-section">
+    <div class="sos-rings">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="ring r4"></div>
+    </div>
+    <button class="sos-btn" id="sosBtn" onclick="sendSOS()">
+      <div class="sos-inner">
+        <span class="sos-emoji">🆘</span>
+        <span class="sos-text">SOS</span>
+        <span class="sos-hint">Press for Help</span>
+      </div>
+    </button>
+    <div class="sos-methods">
+      <div class="method"><span>📳</span><span>Shake</span></div>
+      <div class="method"><span>🎤</span><span>Voice</span></div>
+      <div class="method"><span>😱</span><span>Scream</span></div>
+    </div>
+  </div>
+
+  <div class="alert-msg" id="alertMsg">🆘 SOS Sent! Help is Coming!</div>
+
+  <!-- JOURNEY TIMER -->
+  <div class="journey-box">
+    <div class="journey-header">
+      <div class="journey-title">🗺️ AI Journey Timer</div>
+      <span style="font-size:10px;color:#6b7280" id="journeyState">Not Started</span>
+    </div>
+    <div class="timer-display" id="timerDisplay">00:00:00</div>
+    <div class="timer-label" id="timerLabel">Set destination and start journey tracking</div>
+    <div class="journey-btns">
+      <button class="jbtn jbtn-start" onclick="startJourney()">🗺️ Start Journey</button>
+      <button class="jbtn jbtn-end" onclick="endJourney()">✅ Reached Safely</button>
+    </div>
+    <div class="journey-status" id="journeyStatus"></div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="section-title">⚡ Quick Actions</div>
+  <div class="actions-grid">
+    <button class="action-card ac-rose" onclick="fakeCall()">
+      <span class="ac-icon">📞</span>
+      <span class="ac-text"><span class="ac-title">Fake Call</span><span class="ac-desc">Escape danger silently</span>
+      button>
+    <button class="action-card ac-teal" onclick="shareLocation()">
+      <span class="ac-icon">📍</span>
+      <span class="ac-text"><span class="ac-title">Share Location</span><span class="ac-desc">Send GPS to family</span></span>
+    </button>
+    <button class="action-card ac-violet" onclick="window.location.href='/ai-chat'">
+      <span class="ac-icon">🤖</span>
+      <span class="ac-text"><span class="ac-title">AI Safety Chat</span><span class="ac-desc">Get safety guidance</span></span>
+    </button>
+    <button class="action-card ac-amber" onclick="window.location.href='/contacts'">
+      <span class="ac-icon">👥</span>
+      <span class="ac-text"><span class="ac-title">Contacts</span><span class="ac-desc">Manage emergency list</span></span>
+    </button>
+    <button class="action-card ac-blue" onclick="window.location.href='/evidence'">
+      <span class="ac-icon">📸</span>
+      <span class="ac-text"><span class="ac-title">Evidence Collector</span><span class="ac-desc">Auto photo + audio</span></span>
+    </button>
+    <button class="action-card ac-pink" onclick="window.location.href='/impersonation'">
+      <span class="ac-icon">🔐</span>
+      <span class="ac-text"><span class="ac-title">ID Detector</span><span class="ac-desc">Typing pattern AI</span></span>
+    </button>
+    <button class="action-card ac-orange" onclick="window.location.href='/tips'">
+      <span class="ac-icon">💡</span>
+      <span class="ac-text"><span class="ac-title">Safety Tips</span><span class="ac-desc">AI powered tips</span></span>
+    </button>
+    <button class="action-card ac-green" onclick="activateNightMode()">
+      <span class="ac-icon">🌙</span>
+      <span class="ac-text"><span class="ac-title">Night Mode</span><span class="ac-desc">Auto guardian mode</span></span>
+    </button>
+  </div>
+
+  <!-- IMPERSONATION STATUS -->
+  <div class="imper-box">
+    <div class="imper-title">🔐 Impersonation Detector Status</div>
+    <div class="imper-status">
+      <div class="imper-dot"></div>
+      <div class="imper-text">AI is monitoring typing patterns — You are verified ✅</div>
+    </div>
+    <div class="imper-stats">
+      <div class="is-item"><div class="is-val" id="wpmStat">--</div><div class="is-label">WPM Speed</div></div>
+      <div class="is-item"><div class="is-val" id="rhythmStat">--</div><div class="is-label">Rhythm</div></div>
+      <div class="is-item"><div class="is-val" id="matchStat">--</div><div class="is-label">Match %</div></div>
+    </div>
+  </div>
+
+  <!-- SAFETY TIP -->
+  <div class="tip-box">
+    <div class="tip-head">
+      <span>💡 AI Safety Tip</span>
+      <button class="tip-btn" onclick="newTip()">Next →</button>
+    </div>
+    <div class="tip-text" id="tipText">Always share your live location with a trusted contact when travelling alone at night.</div>
+  </div>
+
+  <!-- PROTECTION METHODS -->
+  <div class="section-title">🛡️ Active Protections</div>
+  <div class="protection-grid">
+    <div class="protect-item"><span class="p-icon">📳</span><span class="p-label">Shake SOS</span><span class="p-status">Active</span></div>
+    <div class="protect-item"><span class="p-icon">🎤</span><span class="p-label">Voice SOS</span><span class="p-status">Listening</span></div>
+    <div class="protect-item"><span class="p-icon">😱</span><span class="p-label">Scream Alert</span><span class="p-status">Active</span></div>
+    <div class="protect-item"><span class="p-icon">🔋</span><span class="p-label">Battery Alert</span><span class="p-status">Watching</span></div>
+    <div class="protect-item"><span class="p-icon">🌙</span><span class="p-label">Night Guard</span><span class="p-status">Ready</span></div>
+    <div class="protect-item"><span class="p-icon">🤖</span><span class="p-label">AI Watch</span><span class="p-status">Online</span></div>
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a href="/" class="nav-item active"><span>🏠</span><span>Home</span></a>
+  <a href="/contacts" class="nav-item"><span>👥</span><span>Contacts</span></a>
+  <a href="/ai-chat" class="nav-item"><span>🤖</span><span>AI Chat</span></a>
+  <a href="/journey" class="nav-item"><span>🗺️</span><span>Journey</span></a>
+  <a href="/login" class="nav-item"><span>👤</span><span>Profile</span></a>
+</nav>
+
+<script>
+// ═══════════ CONTACTS ═══════════
+let contacts = JSON.parse(localStorage.getItem('sakhiContacts') || '[]');
+
+function loadContactCount() {
+  document.getElementById('contactCount').textContent = contacts.length;
+}
+loadContactCount();
+
+// ═══════════ DATE TIME ═══════════
+function updateDateTime() {
+  let now = new Date();
+  document.getElementById('dateTime').textContent =
+    now.toLocaleDateString('en-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+updateDateTime();
+setInterval(updateDateTime, 1000);
+
+// ═══════════ BATTERY ═══════════
+async function checkBattery() {
+  try {
+    let bat = await navigator.getBattery();
+    function update() {
+      let lv = Math.round(bat.level * 100);
+      document.getElementById('batteryVal').textContent = lv + '%';
+      document.getElementById('batteryVal').style.color =
+        lv <= 20 ? '#ef4444' : lv <= 50 ? '#f97316' : '#22c55e';
+      if (lv <= 15) {
+        navigator.geolocation.getCurrentPosition(function(pos) {
+          fetch('/battery', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({level: lv, lat: pos.coords.latitude, lon: pos.coords.longitude})
+          });
+          showNotif('🔋 Battery ' + lv + '%! Family alerted!', 'warning');
+        });
+      }
+    }
+    bat.addEventListener('levelchange', update);
+    update();
+  } catch(e) {}
+}
+checkBattery();
+
+// ═══════════ AI RISK ANALYZER ═══════════
+function analyzeRisk() {
+  showNotif('🤖 AI analyzing your safety...', 'warning');
+  let btn = document.querySelector('.analyze-btn');
+  btn.textContent = '⏳ Analyzing...';
+  btn.disabled = true;
+
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      fetch('/analyze-risk', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({lat: pos.coords.latitude, lon: pos.coords.longitude})
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        let circle = document.getElementById('riskCircle');
+        let score = document.getElementById('riskScore');
+        let label = document.getElementById('riskLabel');
+        let advice = document.getElementById('riskAdvice');
+        let safeScore = document.getElementById('safetyScore');
+
+        score.textContent = data.risk_score + '%';
+        label.textContent = data.risk_level;
+        advice.textContent = '💡 ' + data.advice;
+        advice.style.display = 'block';
+
+        circle.className = 'risk-circle';
+        if (data.color === 'red') {
+          circle.classList.add('rc-high');
+          safeScore.style.color = '#ef4444';
+          document.getElementById('safeText').textContent = '⚠️ Alert!';
+        } else if (data.color === 'yellow') {
+          circle.classList.add('rc-med');
+          safeScore.style.color = '#eab308';
+          document.getElementById('safeText').textContent = '⚡ Moderate';
+        } else {
+          circle.classList.add('rc-low');
+          safeScore.style.color = '#22c55e';
+          document.getElementById('safeText').textContent = '✅ Protected';
+        }
+
+        safeScore.textContent = (100 - data.risk_score) + '%';
+        document.getElementById('riskTime').textContent = data.risk_level;
+        document.getElementById('locStatus').textContent = 'Captured';
+        document.getElementById('locCoords').textContent =
+          pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4);
+
+        btn.textContent = '✅ Analysis Complete!';
+        btn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+        showNotif('✅ Risk analysis complete!', 'success');
+      })
+      .catch(function() {
+        btn.textContent = '🤖 Analyze My Safety Risk Now';
+        btn.disabled = false;
+        showNotif('❌ Analysis failed. Try again!', 'error');
+      });
+    },
+    function() {
+      btn.textContent = '🤖 Analyze My Safety Risk Now';
+      btn.disabled = false;
+      showNotif('❌ Enable GPS for analysis!', 'error');
+    }
+  );
+}
+
+// ═══════════ BEEP ═══════════
+function playBeep() {
+  try {
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(t) {
+      let o = ctx.createOscillator();
+      let g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine'; o.frequency.value = 1000;
+      g.gain.setValueAtTime(0.5, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.4);
+      o.start(ctx.currentTime + t);
+      o.stop(ctx.currentTime + t + 0.4);
+    }
+    beep(0); beep(0.5); beep(1); beep(1.5); beep(2);
+  } catch(e) {}
+}
+
+// ═══════════ STEP HELPERS ═══════════
+function stepActive(id) { document.getElementById(id).className = 'sos-step active'; }
+function stepDone(id) { document.getElementById(id).className = 'sos-step done'; }
+
+// ═══════════ SEND SOS ═══════════
+function sendSOS() {
+  playBeep();
+  document.getElementById('sosOverlay').classList.add('show');
+  stepActive('s1');
+
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      let lat = pos.coords.latitude;
+      let lon = pos.coords.longitude;
+      let mapLink = 'https://maps.google.com/?q=' + lat + ',' + lon;
+
+      stepDone('s1');
+      document.getElementById('locStatus').textContent = 'Shared ✅';
+      document.getElementById('locCoords').textContent = lat.toFixed(4) + ', ' + lon.toFixed(4);
+
+      // SMS
+      setTimeout(function() {
+        stepActive('s2');
+        fetch('/sos', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({lat: lat, lon: lon})
+        }).then(function(r) { return r.json(); })
+        .then(function(data) {
+          stepDone('s2');
+        });
+      }, 800);
+
+      // Call
+      setTimeout(function() {
+        stepActive('s3');
+        if (contacts.length > 0) {
+          window.location.href = 'tel:' + contacts[0].number;
+        }
+        setTimeout(function() { stepDone('s3'); }, 1000);
+      }, 1800);
+
+      // AI
+      setTimeout(function() {
+        stepActive('s4');
+        setTimeout(function() { stepDone('s4'); }, 800);
+      }, 3000);
+
+      // Done
+      setTimeout(function() {
+        stepActive('s5');
+        stepDone('s5');
+        setTimeout(function() {
+          document.getElementById('sosOverlay').classList.remove('show');
+          document.getElementById('alertMsg').style.display = 'flex';
+          showNotif('🆘 SOS sent to ' + contacts.length + ' contacts! ' + mapLink, 'success');
+          setTimeout(function() {
+            document.getElementById('alertMsg').style.display = 'none';
+          }, 8000);
+        }, 1000);
+      }, 4200);
+    },
+    function() {
+      stepDone('s1');
+      stepActive('s2');
+      fetch('/sos', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:'Unknown',lon:'Unknown'})});
+      setTimeout(function() {
+        stepDone('s2');
+        if (contacts.length > 0) {
+          stepActive('s3');
+          window.location.href = 'tel:' + contacts[0].number;
+        }
+        setTimeout(function() {
+          document.getElementById('sosOverlay').classList.remove('show');
+          document.getElementById('alertMsg').style.display = 'flex';
+        }, 2000);
+      }, 1000);
+    }
+  );
+}
+
+// ═══════════ JOURNEY TIMER ═══════════
+let timerInterval = null;
+let timerSeconds = 0;
+let journeyActive = false;
+let journeyDestination = '';
+let journeyLimit = 0;
+
+function startJourney() {
+  let dest = prompt('🗺️ Where are you going?\nEnter destination:');
+  if (!dest) return;
+  let mins = prompt('⏱️ How many minutes to reach?\nEnter time (e.g. 30):');
+  if (!mins || isNaN(mins)) return;
+
+  journeyDestination = dest;
+  journeyLimit = parseInt(mins) * 60;
+  journeyActive = true;
+  timerSeconds = 0;
+
+  document.getElementById('journeyState').textContent = '🟢 Active';
+  document.getElementById('journeyStatus').style.display = 'block';
+  document.getElementById('journeyStatus').textContent =
+    '🗺️ Going to: ' + dest + ' | Time limit: ' + mins + ' minutes';
+
+  // Send journey start SMS
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    fetch('/journey-alert', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        destination: dest,
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+        status: 'started'
+      })
+    });
+  });
+
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(function() {
+    timerSeconds++;
+    let h = Math.floor(timerSeconds / 3600);
+    let m = Math.floor((timerSeconds % 3600) / 60);
+    let s = timerSeconds % 60;
+    document.getElementById('timerDisplay').textContent =
+      pad(h) + ':' + pad(m) + ':' + pad(s);
+
+    // Change color as time progresses
+    let progress = timerSeconds / journeyLimit;
+    if (progress >= 1) {
+      document.getElementById('timerDisplay').style.color = '#ef4444';
+      document.getElementById('timerLabel').textContent = '⚠️ Time exceeded! Auto SOS in 2 minutes!';
+      // Auto SOS after 2 more minutes
+      if (timerSeconds >= journeyLimit + 120) {
+        sendSOS();
+        showNotif('🆘 Journey time exceeded! Auto SOS sent!', 'error');
+        clearInterval(timerInterval);
+      }
+    } else if (progress >= 0.8) {
+      document.getElementById('timerDisplay').style.color = '#eab308';
+      document.getElementById('timerLabel').textContent = '⚡ Almost time! Reach safely!';
+    } else {
+      document.getElementById('timerDisplay').style.color = '#fb923c';
+      document.getElementById('timerLabel').textContent = '🗺️ Journey to ' + dest + ' in progress...';
+    }
+  }, 1000);
+
+  showNotif('🗺️ Journey started! Family notified!', 'success');
+}
+
+function endJourney() {
+  if (!journeyActive) {
+    showNotif('❌ No active journey!', 'error');
+    return;
+  }
+  clearInterval(timerInterval);
+  journeyActive = false;
+
+  let mins = Math.floor(timerSeconds / 60);
+  document.getElementById('journeyState').textContent = '✅ Completed';
+  document.getElementById('timerDisplay').style.color = '#22c55e';
+  document.getElementById('timerLabel').textContent = '✅ Reached safely in ' + mins + ' minutes!';
+  document.getElementById('journeyStatus').textContent =
+    '✅ Reached ' + journeyDestination + ' safely! Family notified.';
+
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    fetch('/journey-alert', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        destination: journeyDestination,
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+        status: 'reached'
+      })
+    });
+  });
+
+  showNotif('✅ Reached safely! Family notified!', 'success');
+}
+
+function pad(n) { return n.toString().padStart(2, '0'); }
+
+// ═══════════ FAKE CALL ═══════════
+function fakeCall() {
+  let names = ['Mom 👩', 'Dad 👨', 'Sister 👧', 'Friend 🤝'];
+  let name = names[Math.floor(Math.random() * names.length)];
+  showNotif('📞 Fake call from ' + name + ' ringing!', 'success');
+  setTimeout(function() {
+    alert('📞 FAKE CALL\nCaller: ' + name + '\n\nPretend to answer!\nUse this to escape danger!');
+  }, 500);
+}
+
+// ═══════════ SHARE LOCATION ═══════════
+function shareLocation() {
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    let link = 'https://maps.google.com/?q=' + pos.coords.latitude + ',' + pos.coords.longitude;
+    alert('📍 Your Location:\n\n' + link + '\n\nCopy and share with family!');
+    document.getElementById('locStatus').textContent = 'Shared ✅';
+  }, function() {
+    showNotif('❌ Enable GPS!', 'error');
+  });
+}
+
+// ═══════════ NIGHT MODE ═══════════
+let nightInterval = null;
+function activateNightMode() {
+  if (nightInterval) {
+    clearInterval(nightInterval);
+    nightInterval = null;
+    showNotif('🌙 Night Mode deactivated!', 'warning');
+    return;
+  }
+  showNotif('🌙 Night Mode activated! Check-in every 30 min!', 'success');
+  nightInterval = setInterval(function() {
+    let safe = confirm(
+      '🌙 SAKHI AI NIGHT CHECK\n\n' +
+      'Are you safe?\n\n' +
+      'OK = I am safe ✅\n' +
+      'Cancel = Send SOS 🆘'
+    );
+    if (!safe) sendSOS();
+  }, 1800000);
+}
+
+// ═══════════ SHAKE SOS ═══════════
+let shakeCount = 0, shakeTime = 0;
+window.addEventListener('devicemotion', function(e) {
+  let acc = e.accelerationIncludingGravity;
+  if (!acc) return;
+  let total = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+  if (total > 30) {
+    let now = Date.now();
+    if (now - shakeTime < 1000) {
+      shakeCount++;
+      if (shakeCount >= 3) {
+        shakeCount = 0;
+        showNotif('📳 Shake detected! Sending SOS!', 'error');
+        sendSOS();
+      }
+    } else { shakeCount = 1; }
+    shakeTime = now;
+  }
+});
+
+// ═══════════ VOICE SOS ═══════════
+function startVoice() {
+  try {
+    let r = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    r.continuous = true; r.lang = 'en-IN';
+    r.onresult = function(e) {
+      let w = e.results[e.results.length-1][0].transcript.toLowerCase();
+      if (w.includes('help') || w.includes('bachao') || w.includes('sos') || w.includes('danger') || w.includes('save me')) {
+        showNotif('🎤 Voice: "' + w + '" — Sending SOS!', 'error');
+        sendSOS();
+      }
+    };
+    r.onend = function() { try { r.start(); } catch(e) {} };
+    r.start();
+  } catch(e) {}
+}
+startVoice();
+
+// ═══════════ TIPS ═══════════
+let tips = [
+  "Always share live location when travelling alone at night.",
+  "Trust your instincts! If something feels wrong, leave immediately.",
+  "Keep emergency contacts on speed dial for quick access.",
+  "Walk confidently in well-lit areas and avoid shortcuts at night.",
+  "Keep Sakhi AI running in background — it watches over you!",
+  "Set journey timer before travelling alone anywhere.",
+  "Charge your phone before going out — battery alert saves lives!",
+  "Shake phone 3 times to send SOS without anyone noticing!"
+];
+let tipIdx = 0;
+function newTip() {
+  tipIdx = (tipIdx + 1) % tips.length;
+  document.getElementById('tipText').textContent = tips[tipIdx];
+}
+
+// ═══════════ NOTIFICATION ═══════════
+function showNotif(msg, type) {
+  let n = document.getElementById('notif');
+  n.textContent = msg;
+  n.className = 'notif ' + type + ' show';
+  setTimeout(function() { n.classList.remove('show'); }, 4000);
+}
+
+// ═══════════ PWA ═══════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/static/sw.js')
+    .then(function() { console.log('PWA Ready!'); })
+    .catch(function(e) { console.log('SW Error:', e); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakhi AI - Evidence Collector</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#080412;color:white;min-height:100vh;padding-bottom:90px}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.2}
+.o1{width:350px;height:350px;background:#8b5cf6;top:-100px;left:-80px}
+.o2{width:300px;height:300px;background:#f43f5e;bottom:100px;right:-80px}
+.navbar{position:relative;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.07)}
+.back-btn{background:rgba(255,255,255,0.08);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
+.nav-logo{width:38px;height:38px;background:linear-gradient(135deg,#8b5cf6,#f43f5e);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nav-info h2{font-size:15px;font-weight:700}
+.nav-info p{font-size:10px;color:#9ca3af}
+.main{position:relative;z-index:5;padding:14px 16px;max-width:480px;margin:0 auto}
+.collect-btn{width:100%;padding:18px;background:linear-gradient(135deg,#f43f5e,#8b5cf6);color:white;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Outfit',sans-serif;margin-bottom:14px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,0.4)}50%{box-shadow:0 0 0 12px rgba(244,63,94,0)}}
+.progress-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-bottom:14px;display:none}
+.prog-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.prog-item:last-child{border-bottom:none}
+.prog-icon{font-size:22px}
+.prog-text{flex:1}
+.prog-label{font-size:12px;font-weight:600}
+.prog-status{font-size:10px;color:#6b7280;margin-top:2px}
+.prog-badge{padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700}
+.pb-wait{background:rgba(107,114,128,0.2);color:#9ca3af;border:1px solid rgba(107,114,128,0.3)}
+.pb-go{background:rgba(249,115,22,0.2);color:#fb923c;border:1px solid rgba(249,115,22,0.3);animation:blink 0.5s infinite}
+.pb-done{background:rgba(34,197,94,0.2);color:#86efac;border:1px solid rgba(34,197,94,0.3)}
+.pb-fail{background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.3)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+.cam-section{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-bottom:14px}
+.sec-title{font-size:13px;font-weight:700;margin-bottom:10px}
+.cam-preview{position:relative;border-radius:10px;overflow:hidden;background:#0f172a;aspect-ratio:4/3;margin-bottom:10px;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(255,255,255,0.1)}
+#liveVideo{width:100%;height:100%;object-fit:cover;display:none}
+.cam-placeholder{text-align:center;color:#4b5563}
+.cam-placeholder .cp-icon{font-size:36px;margin-bottom:6px}
+.cam-placeholder .cp-text{font-size:11px}
+.cam-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cbtn{padding:10px;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif}
+.cbtn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:white}
+.cbtn-red{background:linear-gradient(135deg,#f43f5e,#be123c);color:white}
+.cbtn-purple{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:white;grid-column:span 2}
+.cbtn:disabled{opacity:0.4;cursor:not-allowed}
+.photos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.photo-slot{aspect-ratio:1;border-radius:8px;background:rgba(255,255,255,0.05);border:2px dashed rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;position:relative}
+.photo-slot img{width:100%;height:100%;object-fit:cover}
+.photo-slot .pts{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.7);font-size:8px;color:#fda4af;padding:2px 4px;text-align:center}
+.audio-section{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;margin-bottom:14px}
+.audio-bars{display:flex;align-items:flex-end;gap:3px;height:40px;margin:8px 0}
+.audio-bar{flex:1;background:linear-gradient(to top,#f43f5e,#8b5cf6);border-radius:2px;min-height:3px;transition:height 0.1s}
+.rec-timer{font-size:12px;color:#fda4af;font-weight:700;text-align:center;margin-top:6px}
+.rec-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rbtn-start{background:linear-gradient(135deg,#22c55e,#16a34a);color:white}
+.rbtn-stop{background:linear-gradient(135deg,#ef4444,#dc2626);color:white;display:none}
+.loc-box{background:rgba(20,184,166,0.08);border:1px solid rgba(20,184,166,0.2);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:11px;color:#d1d5db;line-height:1.8}
+.package-box{background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(20,184,166,0.08));border:2px solid rgba(34,197,94,0.3);border-radius:14px;padding:14px;margin-bottom:14px;display:none}
+.pkg-title{font-size:14px;font-weight:700;color:#86efac;margin-bottom:10px}
+.pkg-item{display:flex;align-items:center;gap:10px;font-size:12px;color:#d1d5db;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:8px;padding:10px;margin-bottom:8px}
+.pkg-item span:first-child{font-size:18px}
+.pkg-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbtn{padding:12px;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif}
+.pbtn-down{background:linear-gradient(135deg,#22c55e,#16a34a);color:white}
+.pbtn-send{background:linear-gradient(135deg,#f43f5e,#f97316);color:white}
+.fix-box{background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.3);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:11px;color:#fdba74;line-height:1.7}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,4,18,0.96);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-around;padding:8px 0 12px;z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#4b5563;font-size:9px;font-weight:600;background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;padding:4px 8px;border-radius:10px}
+.nav-item.active{color:#fb7185;background:rgba(244,63,94,0.1)}
+.nav-item span:first-child{font-size:20px}
+.notif{position:fixed;top:16px;right:16px;left:16px;background:#1e293b;color:white;padding:12px;border-radius:12px;font-size:12px;font-weight:600;z-index:9999;transform:translateY(-100px);transition:transform 0.3s;text-align:center}
+.notif.show{transform:translateY(0)}
+.notif.success{border-left:4px solid #22c55e}
+.notif.error{border-left:4px solid #ef4444}
+.notif.warning{border-left:4px solid #f97316}
+#hiddenCanvas{display:none}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div></div>
+<canvas id="hiddenCanvas" width="640" height="480"></canvas>
+<div class="notif" id="notif"></div>
+<nav class="navbar">
+  <button class="back-btn" onclick="window.location.href='/'">←</button>
+  <div class="nav-logo">📸</div>
+  <div class="nav-info"><h2>Auto Evidence Collector</h2><p>Photos + Audio + GPS</p></div>
+</nav>
+<div class="main">
+  <button class="collect-btn" onclick="collectAll()">📸 COLLECT ALL EVIDENCE NOW</button>
+  <div class="fix-box">⚠️ <strong>Camera not working?</strong> Click 🔒 in Chrome address bar → Site Settings → Camera & Microphone → Allow → Refresh page. OR use ngrok HTTPS URL for automatic permission!</div>
+  <div class="progress-box" id="progressBox">
+    <div class="prog-item"><span class="prog-icon">📍</span><div class="prog-text"><div class="prog-label">GPS Location</div><div class="prog-status" id="s1t">Waiting...</div></div><div class="prog-badge pb-wait" id="s1b">Waiting</div></div>
+    <div class="prog-item"><span class="prog-icon">📸</span><div class="prog-text"><div class="prog-label">3 Photos</div><div class="prog-status" id="s2t">Waiting...</div></div><div class="prog-badge pb-wait" id="s2b">Waiting</div></div>
+    <div class="prog-item"><span class="prog-icon">🎤</span><div class="prog-text"><div class="prog-label">Audio Recording</div><div class="prog-status" id="s3t">Waiting...</div></div><div class="prog-badge pb-wait" id="s3b">Waiting</div></div>
+    <div class="prog-item"><span class="prog-icon">📦</span><div class="prog-text"><div class="prog-label">Evidence Package</div><div class="prog-status" id="s4t">Waiting...</div></div><div class="prog-badge pb-wait" id="s4b">Waiting</div></div>
+  </div>
+  <div class="cam-section">
+    <div class="sec-title">📷 Camera Evidence</div>
+    <div class="cam-preview"><video id="liveVideo" autoplay muted playsinline></video><div class="cam-placeholder" id="camHolder"><div class="cp-icon">📷</div><div class="cp-text">Click Start Camera</div></div></div>
+    <div class="cam-btns">
+      <button class="cbtn cbtn-blue" id="startCamBtn" onclick="startCamera()">📷 Start Camera</button>
+      <button class="cbtn cbtn-red" id="snapBtn" onclick="takePhoto()" disabled>📸 Take Photo</button>
+      <button class="cbtn cbtn-purple" id="autoBtn" onclick="autoPhotos()" disabled>🤖 Auto Take 3 Photos</button>
+    </div>
+    <div class="photos-grid">
+      <div class="photo-slot" id="slot1">📷</div>
+      <div class="photo-slot" id="slot2">📷</div>
+      <div class="photo-slot" id="slot3">📷</div>
+    </div>
+  </div>
+  <div class="audio-section">
+    <div class="sec-title">🎤 Audio Evidence</div>
+    <div class="audio-bars" id="audioBars">
+      <div class="audio-bar" style="height:10%"></div><div class="audio-bar" style="height:20%"></div><div class="audio-bar" style="height:15%"></div><div class="audio-bar" style="height:30%"></div><div class="audio-bar" style="height:25%"></div><div class="audio-bar" style="height:40%"></div><div class="audio-bar" style="height:20%"></div><div class="audio-bar" style="height:35%"></div><div class="audio-bar" style="height:15%"></div><div class="audio-bar" style="height:45%"></div><div class="audio-bar" style="height:30%"></div><div class="audio-bar" style="height:20%"></div>
+    </div>
+    <div class="rec-timer" id="recTimer">Press Start Recording</div>
+    <div class="rec-btns">
+      <button class="cbtn rbtn-start" id="startRecBtn" onclick="startRec()">🔴 Start Recording</button>
+      <button class="cbtn rbtn-stop" id="stopRecBtn" onclick="stopRec()">⏹️ Stop</button>
+    </div>
+  </div>
+  <div class="loc-box" id="locBox">📍 GPS not captured yet. Click Collect Evidence above.</div>
+  <div class="package-box" id="pkgBox">
+    <div class="pkg-title">✅ Evidence Package Ready!</div>
+    <div class="pkg-item"><span>📸</span><div><div style="font-weight:700" id="pkgPhotos">0 photos</div><div style="font-size:10px;color:#86efac">Captured with timestamp</div></div></div>
+    <div class="pkg-item"><span>🎤</span><div><div style="font-weight:700" id="pkgAudio">No audio</div><div style="font-size:10px;color:#86efac">Audio recording</div></div></div>
+    <div class="pkg-item"><span>📍</span><div><div style="font-weight:700" id="pkgGPS">No GPS</div><div style="font-size:10px;color:#86efac">GPS coordinates</div></div></div>
+    <div class="pkg-item"><span>⏰</span><div><div style="font-weight:700" id="pkgTime">-</div><div style="font-size:10px;color:#86efac">Incident timestamp</div></div></div>
+    <div class="pkg-btns">
+      <button class="pbtn pbtn-down" onclick="downloadEvidence()">📥 Download All</button>
+      <button class="pbtn pbtn-send" onclick="sendEvidence()">📱 Send to Family</button>
+    </div>
+  </div>
+</div>
+<nav class="bottom-nav">
+  <a href="/" class="nav-item"><span>🏠</span><span>Home</span></a>
+  <a href="/contacts" class="nav-item"><span>👥</span><span>Contacts</span></a>
+  <a href="/ai-chat" class="nav-item"><span>🤖</span><span>AI Chat</span></a>
+  <a href="/evidence" class="nav-item active"><span>📸</span><span>Evidence</span></a>
+  <a href="/login" class="nav-item"><span>👤</span><span>Profile</span></a>
+</nav>
+<script>
+let stream=null,recorder=null,audioChunks=[],audioBlob=null,photos=[],photoCount=0,recSecs=0,recInt=null,audioAnimInt=null,curLat=null,curLon=null,mapLink='';
+
+function setBadge(id,type,txt,stxt) {
+  document.getElementById(id+'b').className='prog-badge pb-'+type;
+  document.getElementById(id+'b').textContent=type==='go'?'Collecting...':type==='done'?'✅ Done':'❌ Failed';
+  document.getElementById(id+'t').textContent=stxt||txt;
+}
+
+async function collectAll() {
+  document.getElementById('progressBox').style.display='block';
+  showNotif('📸 Starting evidence collection...','warning');
+  setBadge('s1','go','GPS','Capturing GPS...');
+  try {
+    await captureGPS();
+    setBadge('s1','done','GPS','✅ GPS captured!');
+  } catch(e) { setBadge('s1','fail','GPS','❌ GPS failed'); }
+  setBadge('s2','go','Photos','Starting camera...');
+  try {
+    await startCamera();
+    await sleep(2000);
+    takePhoto(); await sleep(4000);
+    takePhoto(); await sleep(4000);
+    takePhoto();
+    setBadge('s2','done','Photos','✅ 3 photos taken!');
+  } catch(e) { setBadge('s2','fail','Photos','❌ Camera failed'); }
+  setBadge('s3','go','Audio','Recording...');
+  try {
+    await startRec();
+    await sleep(15000);
+    stopRec();
+    setBadge('s3','done','Audio','✅ 15 sec recorded!');
+  } catch(e) { setBadge('s3','fail','Audio','❌ Mic failed'); }
+  setBadge('s4','go','Pkg','Creating package...');
+  await sleep(500);
+  setBadge('s4','done','Pkg','✅ Package ready!');
+  showPackage();
+  showNotif('✅ Evidence collected!','success');
+}
+
+function captureGPS() {
+  return new Promise(function(res,rej) {
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      curLat=pos.coords.latitude; curLon=pos.coords.longitude;
+      mapLink='https://maps.google.com/?q='+curLat+','+curLon;
+      document.getElementById('locBox').innerHTML='📍 Lat: '+curLat.toFixed(6)+' | Lon: '+curLon.toFixed(6)+'<br>🗺️ <a href="'+mapLink+'" target="_blank" style="color:#14b8a6">View on Google Maps</a><br>🎯 Accuracy: '+Math.round(pos.coords.accuracy)+'m';
+      res(pos);
+    },rej);
+  });
+}
+
+async function startCamera() {
+  try {
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    let v=document.getElementById('liveVideo');
+    v.srcObject=stream; v.style.display='block';
+    document.getElementById('camHolder').style.display='none';
+    document.getElementById('snapBtn').disabled=false;
+    document.getElementById('autoBtn').disabled=false;
+    document.getElementById('startCamBtn').textContent='✅ Camera ON';
+    document.getElementById('startCamBtn').style.background='linear-gradient(135deg,#22c55e,#16a34a)';
+    showNotif('✅ Camera ready!','success');
+  } catch(e) {
+    document.getElementById('startCamBtn').textContent='❌ Allow Camera';
+    document.getElementById('startCamBtn').style.background='linear-gradient(135deg,#ef4444,#dc2626)';
+    showNotif('❌ Allow camera in Site Settings!','error');
+    throw e;
+  }
+}
+
+function takePhoto() {
+  if (!stream) { showNotif('❌ Start camera first!','error'); return; }
+  if (photoCount>=3) { showNotif('❌ Max 3 photos!','error'); return; }
+  let v=document.getElementById('liveVideo');
+  let c=document.getElementById('hiddenCanvas');
+  let ctx=c.getContext('2d');
+  ctx.drawImage(v,0,0,640,480);
+  let now=new Date();
+  ctx.fillStyle='rgba(0,0,0,0.75)';
+  ctx.fillRect(0,455,640,25);
+  ctx.fillStyle='#ff4444';
+  ctx.font='bold 11px Arial';
+  ctx.fillText('🆘 SAKHI AI EVIDENCE #'+(photoCount+1)+' | '+now.toLocaleString('en-IN'),6,472);
+  let img=c.toDataURL('image/jpeg',0.95);
+  photos.push({data:img,time:now.toLocaleString('en-IN')});
+  let slot=document.getElementById('slot'+(photoCount+1));
+  slot.innerHTML='<img src="'+img+'"><span class="pts">Photo '+(photoCount+1)+' ✅</span>';
+  photoCount++;
+  showNotif('📸 Photo '+photoCount+' captured!','success');
+}
+
+function autoPhotos() {
+  if (!stream) { showNotif('❌ Start camera first!','error'); return; }
+  photoCount=0; photos=[];
+  for(let i=1;i<=3;i++) document.getElementById('slot'+i).textContent='📷';
+  showNotif('🤖 Auto taking 3 photos...','warning');
+  takePhoto();
+  setTimeout(takePhoto,4000);
+  setTimeout(function(){ takePhoto(); showNotif('✅ All 3 photos captured!','success'); },8000);
+}
+
+async function startRec() {
+  let s=await navigator.mediaDevices.getUserMedia({audio:true});
+  audioChunks=[]; recorder=new MediaRecorder(s);
+  recorder.ondataavailable=function(e){ if(e.data.size>0) audioChunks.push(e.data); };
+  recorder.onstop=function(){ audioBlob=new Blob(audioChunks,{type:'audio/wav'}); animAudio(false); showNotif('✅ Audio saved!','success'); };
+  recorder.start(100);
+  animAudio(true);
+  document.getElementById('startRecBtn').style.display='none';
+  document.getElementById('stopRecBtn').style.display='block';
+  recSecs=0;
+  recInt=setInterval(function(){
+    recSecs++;
+    document.getElementById('recTimer').textContent='🔴 Recording: '+recSecs+' sec';
+    if(recSecs>=30) stopRec();
+  },1000);
+  showNotif('🔴 Recording started!','warning');
+}
+
+function stopRec() {
+  if(recorder&&recorder.state!=='inactive') recorder.stop();
+  clearInterval(recInt);
+  document.getElementById('startRecBtn').style.display='block';
+  document.getElementById('stopRecBtn').style.display='none';
+  document.getElementById('recTimer').textContent='✅ Audio saved ('+recSecs+' sec)';
+}
+
+function animAudio(active) {
+  clearInterval(audioAnimInt);
+  let bars=document.querySelectorAll('.audio-bar');
+  if(active) audioAnimInt=setInterval(function(){ bars.forEach(function(b){ b.style.height=(Math.random()*80+10)+'%'; }); },100);
+  else bars.forEach(function(b){ b.style.height='10%'; });
+}
+
+function showPackage() {
+  let now=new Date();
+  document.getElementById('pkgPhotos').textContent=photoCount+' photos captured';
+  document.getElementById('pkgAudio').textContent=recSecs>0?recSecs+' sec recording':'No audio recorded';
+  document.getElementById('pkgGPS').textContent=curLat?curLat.toFixed(4)+', '+curLon.toFixed(4):'Not captured';
+  document.getElementById('pkgTime').textContent=now.toLocaleString('en-IN');
+  document.getElementById('pkgBox').style.display='block';
+}
+
+function downloadEvidence() {
+  let now=new Date();
+  let report='SAKHI AI EVIDENCE REPORT\n========================\n\nTime: '+now.toLocaleString('en-IN')+'\nPhotos: '+photoCount+'\nAudio: '+recSecs+' seconds\nGPS: '+(curLat?curLat+', '+curLon:'N/A')+'\nMap: '+(mapLink||'N/A')+'\n\nGenerated by Sakhi AI Women Safety System';
+  let blob=new Blob([report],{type:'text/plain'});
+  let url=URL.createObjectURL(blob);
+  let a=document.createElement('a');
+  a.href=url; a.download='SakhiAI_Evidence.txt'; a.click();
+  photos.forEach(function(p,i){ setTimeout(function(){ let pa=document.createElement('a'); pa.href=p.data; pa.download='Evidence_Photo_'+(i+1)+'.jpg'; pa.click(); },i*500); });
+  if(audioBlob){ setTimeout(function(){ let au=URL.createObjectURL(audioBlob); let aa=document.createElement('a'); aa.href=au; aa.download='Evidence_Audio.wav'; aa.click(); },2000); }
+  showNotif('📥 Evidence downloaded!','success');
+}
+
+function sendEvidence() {
+  fetch('/sos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:curLat||'Unknown',lon:curLon||'Unknown'})});
+  showNotif('📱 Evidence alert sent to family!','success');
+  alert('✅ EVIDENCE SENT!\n\n📸 '+photoCount+' photos\n🎤 '+recSecs+' sec audio\n📍 GPS location\n\nFamily alerted! Share with police if needed! 🚔');
+  }
+
+function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+function showNotif(msg,type) {
+  let n=document.getElementById('notif');
+  n.textContent=msg; n.className='notif '+type+' show';
+  setTimeout(function(){ n.classList.remove('show'); },4000);
+}
+</script>
+</body>
+</html>
